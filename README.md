@@ -162,6 +162,8 @@ npm install -g hoody-sdk
 </td></tr>
 </table>
 
+On Alpine Linux, add its C++ library first: `apk add libstdc++`.
+
 Then run `hoody login`. On Linux, `hoody hub` opens the Hub in your terminal. npm and npx need Node.js 22.19 or later, and `hoody hub` from npm needs 26. The downloaded Hub is saved as `hoody-hub-<version>.html`; this package has it as `hoody-hub.html`.
 
 <a name="whole-example"></a>
@@ -191,6 +193,7 @@ await box.cron.entries.create('user', { schedule: '0 * * * *', command: 'date >>
 
 // 4. Read a page with a real browser, and see what is on the desktop
 const { data: page } = await box.browser.page.getMarkdown({ url: 'https://news.ycombinator.com' });
+await box.terminal.run('echo open', { terminalId: 1 }); // terminal 1 starts desktop 1
 const screen = await box.display.screenshots.capture({ base64: true, displayId: 1 });
 
 // 5. Split one job across AI agents that work in the background
@@ -552,7 +555,7 @@ Work inside the realm with `hoody.withRealm(id)` or `hoody --realm <id>`. See th
 One price covers a server and all that runs on it: computers, services, Bots and free AI. The computers share its cores, memory and storage.
 
 <p>
-<a href="https://hoody.com/pricing/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://cdn.hoody.com/assets/readme/r3-prices-narrow-dark.webp"><source media="(max-width: 600px)" srcset="https://cdn.hoody.com/assets/readme/r3-prices-narrow-light.webp"><source media="(prefers-color-scheme: dark)" srcset="https://cdn.hoody.com/assets/readme/r3-prices-wide-dark.webp"><img alt="Four Hoody servers, each larger than the one before. Free costs $0, no card: 3 computers, 2 cores, 3 GB RAM, 20 GB storage, 10 Mbit/s, 5 Bot links and 2 mailboxes. Plus, the recommended plan, costs $10/mo: 12 computers, 3 cores, 6 GB RAM, 75 GB storage, 50 Mbit/s, 25 Bot links, 5 mailboxes and 1 email domain. Pro costs $25/mo: 30 computers, 6 cores, 16 GB RAM, 200 GB storage, 200 Mbit/s, 250 Bot links, 10 mailboxes and 3 email domains. Bare metal, your own physical server, starts From $29.90/mo: as many computers as fit, 4 or more cores, 32 GB RAM or more, from 500 GB storage, from 500 Mbit/s, 5,000 Bot links, 100 mailboxes and 50 email domains. Plus and Pro come in 8 regions: France, Germany, Finland, Singapore, Mumbai, Canada, US East and US West. One flat price per server, in USD excluding VAT." src="https://cdn.hoody.com/assets/readme/r3-prices-wide-light.webp" width="100%"></picture></a>
+<a href="https://hoody.com/pricing/"><picture><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://cdn.hoody.com/assets/readme/r4-prices-narrow-dark.webp"><source media="(max-width: 600px)" srcset="https://cdn.hoody.com/assets/readme/r4-prices-narrow-light.webp"><source media="(prefers-color-scheme: dark)" srcset="https://cdn.hoody.com/assets/readme/r4-prices-wide-dark.webp"><img alt="Four Hoody servers, each larger than the one before. Free costs $0, no card: 3 computers, 2 cores, 3 GB RAM, 20 GB storage, 10 Mbit/s, 5 Bot links and 2 mailboxes. Plus, the recommended plan, costs $10/mo: 12 computers, 3 cores, 6 GB RAM, 75 GB storage, 50 Mbit/s, 25 Bot links, 5 mailboxes and 1 email domain. Pro costs $25/mo: 30 computers, 6 cores, 16 GB RAM, 200 GB storage, 200 Mbit/s, 250 Bot links, 10 mailboxes and 3 email domains. Bare metal, your own physical server, starts From $29.90/mo: as many computers as fit, 4 or more cores, 32 GB RAM or more, from 500 GB storage, from 500 Mbit/s, 5,000 Bot links, 100 mailboxes and 50 email domains. Plus and Pro come in 9 regions: France, Germany, the UK, Finland, Singapore, Mumbai, Canada, US East and US West. One flat price per server, in USD excluding VAT." src="https://cdn.hoody.com/assets/readme/r4-prices-wide-light.webp" width="100%"></picture></a>
 </p>
 
 Paying ahead saves: 10% on a year of Plus or Pro, 5% on 180 days of bare metal and 10% on 365 days.
@@ -603,7 +606,7 @@ npm install hoody-sdk # or: bun add hoody-sdk
 <a name="examples"></a>
 ### Ten services, one line each
 
-Create the token in the [Hub](https://hub.hoody.com). Each line works on its own.
+Create the token in the [Hub](https://hub.hoody.com). Each line works on its own. Only the screenshot needs a desktop that is running: `await box.terminal.run('echo open', { terminalId: 1 })` starts desktop 1.
 
 ```ts
 import { HoodyClient } from 'hoody-sdk';
@@ -713,7 +716,7 @@ The SDK has <!-- ref:sdk-namespaces -->21<!-- /ref:sdk-namespaces --> namespaces
 |:---|:---|
 | `api` | Your account: computers, tokens, billing<br>`hoody.api.computers.list()` |
 
-- **Runtimes:** ESM only, for Node.js 22.19 or later, Bun and browsers (`dist/hoody-sdk.browser.min.js` or `.esm.js`).
+- **Runtimes:** ESM only, for Node.js 22.19 or later, Bun and browsers (`dist/hoody-sdk.browser.min.js` or `.esm.js`). In a web page the SDK is one file of about 700 kB with gzip.
 - **OpenAPI:** `hoody-sdk/openapi.json` or `.yaml`.
 - **Sign-in:** `HoodyClient.login()` takes an email and password. With two-factor sign-in it throws `TwoFactorRequiredError`; finish with `await err.complete(code)`.
 - **Responses:** Most methods return `{ statusCode, message, data }`. Helpers such as `files.readText()` and `terminal.run()` return the value itself.
@@ -819,7 +822,7 @@ Snapshots are not backups: they stay on the same server and go when you delete t
 <summary><b>Where do the servers run?</b></summary>
 <br>
 
-For Plus and Pro, you pick one of 8 regions when you buy. For Free, you get the region you prefer if it has room. The [list of bare-metal machines](https://hoody.com/pricing/#plan-metal) shows the country of each one.
+For Plus and Pro, you pick one of 9 regions when you buy. For Free, you get the region you prefer if it has room. The [list of bare-metal machines](https://hoody.com/pricing/#plan-metal) shows the country of each one.
 
 </details>
 
